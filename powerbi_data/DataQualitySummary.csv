@@ -1,0 +1,9 @@
+Check,Count,Notes
+Raw rows,340249,Original orders.csv rows
+Exact duplicate rows removed,1133,Full-row exact duplicates
+Rows after exact deduplication,339116,Raw less exact duplicates
+Test rows removed,911,is_test = TRUE after deduplication
+Clean delivered orders (all weeks),319394,DELIVERED and not test
+Raw UTC-stamped rows,102224,created_at ends with Z
+Raw city spellings,13,Before city normalization
+Canonical cities,4,After city normalization

@@ -1,0 +1,13 @@
+Question,Answer,Definition / Method
+1. Delivered orders after cleaning (all 16 weeks),"319,394",Delivered status only; exact duplicate rows and test orders removed.
+2. Net GMV by city since launch (ranked),"Bengaluru ₹32,364,767.80; Mumbai ₹29,367,619.12; Gurugram ₹17,152,544.42; Hyderabad ₹16,945,219.39",Delivered GMV plus linked negative refund rows.
+3. Night share of orders since launch,"16.89% (29,565 of 175,041)",Night = order placed 00:00–03:59 IST.
+4. AOV since launch,Night ₹475.10; Day ₹575.36,"AOV uses delivered-order GMV, before refunds."
+5. On-time delivery since launch,Night 80.30%; Day 66.57%,"Delivered within promised minutes, inclusive."
+6. Contribution margin per order since launch,Night ₹-23.89; Day ₹94.82,"Net revenue less rider and packaging costs; all night-enabled stores' store-night costs included, including zero-order store-nights."
+7. City with most negative night contribution margin/order,Hyderabad (₹-53.90/order),City night fixed costs allocated across all night orders in the city.
+8. Night repeat rate,"85.81% (7,695 of 8,968 night customers)",Customers with at least one night order; repeat = 2+ night orders.
+9. Refund rate since launch,Night 2.73%; Day 1.83%,"Absolute refunded GMV divided by delivered GMV, linked to original order's time band."
+10. Duplicate order rows removed,"1,133",Exact full-row duplicates removed before further cleaning.
+11. Raw rows stamped in UTC,"102,224",Raw created_at values ending in Z.
+12. Experiment night orders per assigned user,Free delivery 0.7524; Control 0.6550; Lift 14.87%,"Per assigned customer, including zero-order users. Welch t-test p=1.68e-10; 95% CI for absolute difference [0.0675, 0.1273]."
