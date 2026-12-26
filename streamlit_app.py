@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 import pandas as pd
@@ -23,12 +23,19 @@ st.markdown(
     .stApp { background: #f5f7fb; color: #17243b; }
     [data-testid="stHeader"] { background: rgba(245,247,251,.9); }
     [data-testid="stSidebar"] { background: #101d35; }
-    [data-testid="stSidebar"] * { color: #eef4ff; }
+    [data-testid="stSidebar"] label,
+    [data-testid="stSidebar"] [data-testid="stCaptionContainer"],
+    [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] { color: #eef4ff; }
+    [data-testid="stSidebar"] [data-baseweb="select"] input,
+    [data-testid="stSidebar"] [data-baseweb="input"] input { color: #17243b !important; }
+    [data-testid="stSidebar"] [data-baseweb="select"] svg { fill: #17243b; }
     [data-testid="stMetric"] {
         background: #fff; border: 1px solid #e6ebf2; border-radius: 14px;
-        padding: 18px 20px; box-shadow: 0 3px 14px rgba(27,45,75,.04);
+        min-height: 112px; padding: 16px 18px;
+        box-shadow: 0 3px 14px rgba(27,45,75,.04);
     }
     [data-testid="stMetricLabel"] { color: #6b7890; }
+    [data-testid="stMetricValue"] { font-size: clamp(1.3rem, 2vw, 2rem); }
     h1, h2, h3 { color: #17243b; }
     .eyebrow { color: #687994; font-size: .85rem; letter-spacing: .08em; text-transform: uppercase; }
     </style>
@@ -96,21 +103,63 @@ with st.sidebar:
         label_visibility="collapsed",
     )
     st.divider()
-    selected_dates = st.date_input(
-        "Launch-period dates",
-        value=(min_date, max_date),
-        min_value=min_date,
-        max_value=max_date,
+    date_window = st.selectbox(
+        "Date window",
+        ["Full launch period", "Last 28 days", "Last 14 days", "Custom range"],
     )
-    if isinstance(selected_dates, tuple) and len(selected_dates) == 2:
-        start_date, end_date = selected_dates
+    if date_window == "Custom range":
+        selected_dates = st.date_input(
+            "Launch-period dates",
+            value=(min_date, max_date),
+            min_value=min_date,
+            max_value=max_date,
+        )
+        if isinstance(selected_dates, tuple):
+            start_date = (
+                selected_dates[0]
+                if selected_dates and selected_dates[0]
+                else min_date
+            )
+            end_date = (
+                selected_dates[1]
+                if len(selected_dates) > 1 and selected_dates[1]
+                else start_date
+            )
+        else:
+            start_date = end_date = selected_dates
+    elif date_window == "Full launch period":
+        start_date, end_date = min_date, max_date
     else:
-        start_date = end_date = selected_dates
-    selected_cities = st.multiselect("City", city_options, default=city_options)
-    selected_bands = st.multiselect(
-        "Time band", ["Night", "Day"], default=["Night", "Day"]
+        window_days = 28 if date_window == "Last 28 days" else 14
+        start_date = max(min_date, max_date - timedelta(days=window_days - 1))
+        end_date = max_date
+
+    st.session_state.setdefault("city_filter", city_options)
+    city_actions = st.columns(2)
+    if city_actions[0].button("All cities", key="select_all_cities"):
+        st.session_state["city_filter"] = city_options
+    if city_actions[1].button("Clear", key="clear_cities"):
+        st.session_state["city_filter"] = []
+    selected_cities = st.multiselect(
+        "City", city_options, key="city_filter", help="Choose one or more cities."
     )
-    st.caption("Order views include delivered orders since the 28 Sep 2026 launch.")
+
+    st.session_state.setdefault("time_band_filter", ["Night", "Day"])
+    band_actions = st.columns(2)
+    if band_actions[0].button("Both bands", key="select_both_bands"):
+        st.session_state["time_band_filter"] = ["Night", "Day"]
+    if band_actions[1].button("Clear", key="clear_bands"):
+        st.session_state["time_band_filter"] = []
+    selected_bands = st.multiselect(
+        "Time band",
+        ["Night", "Day"],
+        key="time_band_filter",
+        help="Night is 00:00–03:59 IST; Day is 04:00–23:59 IST.",
+    )
+    st.caption(
+        f"Showing {start_date:%d %b} – {end_date:%d %b %Y}. "
+        "Order views use delivered orders since launch."
+    )
 
 date_mask = orders["order_date"].dt.date.between(start_date, end_date)
 filtered = orders.loc[
@@ -158,14 +207,16 @@ def render_order_metrics() -> None:
         if not night_orders.empty
         else 0
     )
-    cards = st.columns(5)
-    cards[0].metric("Delivered orders", f"{len(filtered):,}")
-    cards[1].metric("Net GMV", money(filtered["net_gmv"].sum()))
-    cards[2].metric("Night order share", percentage(night_share * 100))
-    cards[3].metric("Night CM / order", money(night_cm_per_order))
-    cards[4].metric("Night repeat rate", percentage(repeat_customers * 100))
+    first_row = st.columns(3)
+    first_row[0].metric("Delivered orders", f"{len(filtered):,}")
+    first_row[1].metric("Net GMV", money(filtered["net_gmv"].sum()))
+    first_row[2].metric("Night order share", percentage(night_share * 100))
+    second_row = st.columns(3)
+    second_row[0].metric("Night CM / order", money(night_cm_per_order))
+    second_row[1].metric("Night repeat rate", percentage(repeat_customers * 100))
+    second_row[2].metric("On-time delivery", percentage(on_time_rate * 100))
     st.caption(
-        f"Filtered AOV: {money(aov)} · On-time: {percentage(on_time_rate * 100)} · "
+        f"Filtered AOV: {money(aov)} · "
         f"Night store costs include enabled-store nights with zero orders ({money(night_cost)} "
         f"for this selection)."
     )

@@ -26,8 +26,10 @@ python -m streamlit run streamlit_app.py
   zero-order users.
 - Filtered order explorer with CSV download and data-quality/business-answer
   tables.
-- Date, city, and time-band filters apply to order-based views. Experiment
-  results use the selected date range; city and time-band filters do not apply.
+- Date presets/custom range and searchable city/time-band filters apply to
+  order-based views. Quick-select/clear controls are available for city and
+  time-band selections. Experiment results use the selected date range; city
+  and time-band filters do not apply.
 
 ## Deployment files
 ```text
