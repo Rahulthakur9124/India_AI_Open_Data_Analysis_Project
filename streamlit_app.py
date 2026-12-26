@@ -29,6 +29,16 @@ st.markdown(
     [data-testid="stSidebar"] [data-baseweb="select"] input,
     [data-testid="stSidebar"] [data-baseweb="input"] input { color: #17243b !important; }
     [data-testid="stSidebar"] [data-baseweb="select"] svg { fill: #17243b; }
+    [data-testid="stSidebar"] button {
+        color: #17243b !important; background: #eef2f8 !important;
+        border: 1px solid #d5deeb !important;
+    }
+    [data-testid="stSidebar"] button p { color: #17243b !important; }
+    [data-testid="stSidebar"] button:hover {
+        color: #fff !important; background: #7656d6 !important;
+        border-color: #7656d6 !important;
+    }
+    [data-testid="stSidebar"] button:hover p { color: #fff !important; }
     [data-testid="stMetric"] {
         background: #fff; border: 1px solid #e6ebf2; border-radius: 14px;
         min-height: 112px; padding: 16px 18px;
